@@ -32,11 +32,11 @@ flowchart LR
 ## Key Features
 
 - **Dual-Format Output:** Human-friendly Web CV + single-column vector ATS PDF compiled from the exact same `data/cv.yaml`.
-- **Bilingual (EN / UA):** Instant language toggle persisted in `localStorage` and shareable via `?lang=ua` / `?lang=en`.
+- **Bilingual (EN / UA):** Separate static pages `/` (EN) and `/ua/` (UA) linked with `hreflang`; the chosen language is remembered in `localStorage`, and old `?lang=ua` / `?lang=en` links still work.
 - **Interactive Stack Filter:** Click any technology chip (`Azure`, `AKS`, `Terraform`, `OpenTelemetry`, `HashiCorp Vault`, `Agentic SRE`, etc.) to highlight matching architecture case studies, roles, and public courses.
 - **Interactive `>_ CLI` Mode (`⌘K` / `Ctrl+K`):** Native `<dialog closedby="any">` terminal supporting `help`, `whoami`, `impact`, `stack`, `cases`, `courses`, `experience`, `contact`, `pdf`, `llms`, `lang en|ua`, `theme`.
-- **Modern Web Standards:** Native `color-scheme: light dark` + CSS `light-dark()` with zero-FOUC inline boot script, `@media print` stylesheet, OpenGraph card (`public/og-card.svg`), JSON-LD `Person` schema.
-- **Privacy Guardrails:** `scripts/validate-cv.mjs` runs in CI and fails the build if a personal phone number (`+380`) is accidentally introduced into `data/cv.yaml`.
+- **Modern Web Standards:** Native `color-scheme: light dark` + CSS `light-dark()` with zero-FOUC inline boot script, `@media print` stylesheet, self-hosted fonts (`@fontsource`), OpenGraph card (`public/og-card.png`), JSON-LD `Person` schema.
+- **Privacy Guardrails:** `scripts/validate-cv.mjs` runs in CI and fails the build if a personal phone number (`+380`) is accidentally introduced into `data/cv.yaml`; `scripts/verify-dist.mjs` then scans the built site and PDF for phone numbers and enforces the 2-page PDF limit.
 
 ## Repository Layout
 
@@ -45,18 +45,24 @@ ostetsyuk.github.io/
 ├── data/cv.yaml                      # Single source of truth (EN + UA)
 ├── scripts/
 │   ├── validate-cv.mjs               # Schema & privacy validation
-│   └── generate-rendercv.mjs         # Translates data/cv.yaml -> RenderCV/Typst config
+│   ├── generate-rendercv.mjs         # Translates data/cv.yaml -> RenderCV/Typst config
+│   └── verify-dist.mjs               # Post-build checks: files, 2-page PDF, phones, dates
 ├── src/
 │   ├── layouts/BaseLayout.astro      # Meta, FOUC-free theme/lang boot, JSON-LD, OG
-│   ├── lib/cv.ts                     # Typed YAML loader
+│   ├── components/CvPage.astro       # Web CV + interactive filter + CLI modal (lang prop)
+│   ├── lib/cv.ts                     # Typed YAML loader + date/lang helpers
 │   ├── styles/global.css             # Tailwind v4 + light-dark() tokens + print CSS
 │   └── pages/
-│       ├── index.astro               # Main Web CV + interactive filter + CLI modal
+│       ├── index.astro               # English page (/)
+│       ├── ua/index.astro            # Ukrainian page (/ua/)
+│       ├── 404.astro                 # Not-found page
+│       ├── robots.txt.ts, sitemap.xml.ts
 │       ├── llms.txt.ts               # Build-time /llms.txt generator
 │       └── cv.json.ts                # Build-time /cv.json generator
 ├── public/
 │   ├── Oleksiy_Stetsyuk_CV.pdf       # Rendered 2-page ATS PDF (rebuilt in CI)
-│   ├── og-card.svg                   # Social share preview card
+│   ├── og-card.svg                   # Source of the social share card
+│   ├── og-card.png                   # Exported card used in og:image (re-export after editing the SVG)
 │   └── favicon.svg
 ├── .github/workflows/deploy.yml      # CI/CD: validate -> PDF -> Astro -> Pages
 ├── PROFILE_README.md                 # Source template for github.com/stetsyuka/stetsyuka
@@ -73,6 +79,7 @@ ostetsyuk.github.io/
    pnpm pdf:build   # Rebuild public/Oleksiy_Stetsyuk_CV.pdf (verify it stays 2 pages)
    pnpm dev         # Local preview at http://localhost:4321
    pnpm build       # Full production static build -> dist/
+   pnpm verify      # Check dist/ (needs poppler: pdfinfo, pdftotext)
    ```
 3. Commit and push to `main`:
    ```bash

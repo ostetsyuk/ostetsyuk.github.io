@@ -26,7 +26,7 @@ const independent = cv.case_studies.find((c) => c.id === 'agentic-sre-homelab');
 
 const educationEntries = cv.education.map((ed) => ({
   name: `**${ed.degree.en}** — ${ed.institution.en}`,
-  date: String(ed.year),
+  date: Number(ed.year),
 }));
 
 const rendercvDoc = {
@@ -49,7 +49,7 @@ const rendercvDoc = {
             independent_engineering_2026: [
               {
                 name: independent.title.en,
-                date: '2026',
+                date: 2026,
                 highlights: [
                   independent.summary.en,
                   independent.delivery.en,

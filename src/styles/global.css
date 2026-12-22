@@ -1,3 +1,12 @@
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-serif/600.css";
+@import "@fontsource/ibm-plex-serif/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
 @import "tailwindcss";
 
 :root {
@@ -17,16 +26,16 @@
 
   --ink-primary: light-dark(#14181d, #edf2f7);
   --ink-secondary: light-dark(#444e59, #9aa8b8);
-  --ink-muted: light-dark(#66717e, #728294);
+  --ink-muted: light-dark(#5b6672, #8393a5);
 
   --border-hairline: light-dark(#dedbd2, #222d39);
   --border-strong: light-dark(#c5c0b4, #334354);
 
-  --accent: light-dark(#0f766e, #2dd4bf);
+  --accent: light-dark(#0d6b64, #2dd4bf);
   --accent-soft: light-dark(rgba(15, 118, 110, 0.1), rgba(45, 212, 191, 0.12));
   --accent-border: light-dark(rgba(15, 118, 110, 0.35), rgba(45, 212, 191, 0.38));
 
-  --signal: light-dark(#b45309, #f59e0b);
+  --signal: light-dark(#9a4508, #f59e0b);
   --signal-soft: light-dark(rgba(180, 83, 9, 0.1), rgba(245, 158, 11, 0.14));
 
   --grid-dot: light-dark(rgba(20, 24, 29, 0.06), rgba(237, 242, 247, 0.06));
@@ -61,22 +70,13 @@ body {
   line-height: 1.6;
 }
 
-/* Language branching */
-html[data-lang="en"] [data-i18n="ua"] {
-  display: none !important;
+/* Language switcher */
+.lang-link {
+  color: var(--ink-secondary);
 }
-html[data-lang="ua"] [data-i18n="en"] {
-  display: none !important;
-}
-html[data-lang="en"] [data-lang-btn="en"],
-html[data-lang="ua"] [data-lang-btn="ua"] {
+.lang-link[aria-current="page"] {
   background-color: var(--accent-soft);
   color: var(--accent);
-}
-html[data-lang="en"] [data-lang-btn="ua"],
-html[data-lang="ua"] [data-lang-btn="en"] {
-  background-color: transparent;
-  color: var(--ink-secondary);
 }
 
 /* Theme toggle icon branching (no JS needed to stay synced with OS preference) */

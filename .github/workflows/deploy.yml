@@ -45,12 +45,11 @@ jobs:
       - name: Build static Web CV + /llms.txt + /cv.json
         run: pnpm build
 
-      - name: Verify generated artifacts
+      - name: Verify generated artifacts (files, 2-page PDF, privacy, dates)
         run: |
-          test -s dist/index.html
-          test -s dist/Oleksiy_Stetsyuk_CV.pdf
-          test -s dist/llms.txt
-          test -s dist/cv.json
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends poppler-utils
+          pnpm verify
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

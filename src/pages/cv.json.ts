@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { companyText, loadCV } from '../lib/cv';
+import { companyText, loadCV, periodToIso } from '../lib/cv';
 
 export const GET: APIRoute = () => {
   const cv = loadCV();
@@ -25,8 +25,7 @@ export const GET: APIRoute = () => {
       name: companyText(e.company, 'en'),
       position: e.role.en,
       location: e.location.en,
-      startDate: e.period.en.split('—')[0]?.trim() ?? e.period.en,
-      endDate: e.period.en.split('—')[1]?.trim() ?? '',
+      ...periodToIso(e.period.en),
       highlights: e.bullets.en,
       keywords: e.tech,
     })),

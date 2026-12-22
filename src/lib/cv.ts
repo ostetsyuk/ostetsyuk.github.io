@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 
+export type Lang = 'en' | 'ua';
+
 export interface BiText {
   en: string;
   ua: string;
@@ -96,6 +98,32 @@ export function loadCV(): CVData {
   return cached;
 }
 
-export function companyText(company: string | BiText, lang: 'en' | 'ua'): string {
+export function companyText(company: string | BiText, lang: Lang): string {
   return typeof company === 'string' ? company : company[lang];
+}
+
+/** Site-relative path of the CV page in a given language. */
+export function langPath(lang: Lang): string {
+  return lang === 'ua' ? '/ua/' : '/';
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Jun 2024" -> "2024-06", "2019" -> "2019", "Present" -> undefined. Throws on anything else. */
+function isoDate(text: string): string | undefined {
+  if (text === 'Present') return undefined;
+  if (/^\d{4}$/.test(text)) return text;
+  const m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(text);
+  const month = m ? MONTHS.indexOf(m[1]!) + 1 : 0;
+  if (!m || month === 0) throw new Error(`Unrecognised date in cv.yaml period: "${text}"`);
+  return `${m[2]}-${String(month).padStart(2, '0')}`;
+}
+
+/** Splits an English period ("Jun 2024 — Present") into JSON Resume ISO 8601 dates. */
+export function periodToIso(period: string): { startDate: string; endDate?: string } {
+  const [start = '', end = ''] = period.split('—').map((part) => part.trim());
+  const startDate = isoDate(start);
+  if (!startDate) throw new Error(`Period without a start date in cv.yaml: "${period}"`);
+  const endDate = isoDate(end);
+  return endDate ? { startDate, endDate } : { startDate };
 }

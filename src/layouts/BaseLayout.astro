@@ -1,16 +1,33 @@
 ---
 import '../styles/global.css';
-import { loadCV } from '../lib/cv';
+import { langPath, loadCV, type Lang } from '../lib/cv';
+
+interface Props {
+  lang?: Lang;
+  /** True for the CV pages, which exist in both languages. */
+  bilingual?: boolean;
+  title?: string;
+  noindex?: boolean;
+}
+
+const { lang = 'en', bilingual = false, title, noindex = false } = Astro.props;
 
 const cv = loadCV();
-const pageTitle = `${cv.profile.name.en} — ${cv.profile.title.en}`;
+const pageTitle = title ?? `${cv.profile.name[lang]} — ${cv.profile.title[lang]}`;
+const absolute = (p: string) => new URL(p, cv.meta.site_url).href;
+const pageUrl = absolute(langPath(lang));
+const ogImage = absolute('/og-card.png');
+const htmlLang = lang === 'ua' ? 'uk' : 'en';
 const pageDesc =
-  'Senior DevOps / Site Reliability Engineer & Infrastructure Team Lead (13+ years). Azure, AKS, Terraform, GitLab CI/CD, OpenTelemetry, HashiCorp Vault, Agentic SRE.';
+  lang === 'ua'
+    ? 'Senior DevOps / Site Reliability Engineer та Infrastructure Team Lead (13+ років). Azure, AKS, Terraform, GitLab CI/CD, OpenTelemetry, HashiCorp Vault, Agentic SRE.'
+    : 'Senior DevOps / Site Reliability Engineer & Infrastructure Team Lead (13+ years). Azure, AKS, Terraform, GitLab CI/CD, OpenTelemetry, HashiCorp Vault, Agentic SRE.';
 
 const personLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: cv.profile.name.en,
+  name: cv.profile.name[lang],
+  alternateName: cv.profile.name[lang === 'ua' ? 'en' : 'ua'],
   jobTitle: cv.profile.title.en,
   url: cv.meta.site_url,
   email: `mailto:${cv.profile.email}`,
@@ -30,7 +47,7 @@ const personLd = {
 ---
 
 <!doctype html>
-<html lang="en" data-lang="en">
+<html lang={htmlLang} data-lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,16 +58,35 @@ const personLd = {
         if (s === 'light' || s === 'dark') {
           document.querySelector('meta[name="color-scheme"]').content = s;
         }
-        var l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('cv-lang');
-        if (l === 'ua' || l === 'en') {
-          document.documentElement.dataset.lang = l;
-          document.documentElement.lang = l === 'ua' ? 'uk' : 'en';
-        }
       } catch (e) {}
     </script>
+    {bilingual && (
+      <script is:inline>
+        // ?lang= wins on both pages; a remembered UA choice only applies to the root page.
+        (function () {
+          var page = document.documentElement.dataset.lang;
+          var want = new URLSearchParams(location.search).get('lang');
+          if (want === 'uk') want = 'ua';
+          if (want !== 'ua' && want !== 'en') {
+            want = null;
+            try {
+              if (page === 'en' && localStorage.getItem('cv-lang') === 'ua') want = 'ua';
+            } catch (e) {}
+          }
+          if (want && want !== page) location.replace((want === 'ua' ? '/ua/' : '/?lang=en') + location.hash);
+        })();
+      </script>
+    )}
     <title>{pageTitle}</title>
     <meta name="description" content={pageDesc} />
-    <link rel="canonical" href={cv.meta.site_url} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={pageUrl} />}
+    {bilingual && (
+      <>
+        <link rel="alternate" hreflang="en" href={absolute('/')} />
+        <link rel="alternate" hreflang="uk" href={absolute('/ua/')} />
+        <link rel="alternate" hreflang="x-default" href={absolute('/')} />
+      </>
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="text/plain" title="LLM Profile Summary" href="/llms.txt" />
     <link rel="alternate" type="application/json" title="JSON Resume" href="/cv.json" />
@@ -58,19 +94,17 @@ const personLd = {
     <meta property="og:type" content="profile" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />
-    <meta property="og:url" content={cv.meta.site_url} />
-    <meta property="og:image" content={`${cv.meta.site_url}/og-card.svg`} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:locale" content={lang === 'ua' ? 'uk_UA' : 'en_US'} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${cv.profile.name.en} — ${cv.profile.title.en}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={pageDesc} />
-    <meta name="twitter:image" content={`${cv.meta.site_url}/og-card.svg`} />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="twitter:image" content={ogImage} />
 
     <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
   </head>

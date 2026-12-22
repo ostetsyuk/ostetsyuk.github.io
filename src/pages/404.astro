@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — Oleksiy Stetsyuk" noindex>
+  <main class="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-6 py-16">
+    <p class="font-mono-tech text-sm" style="color: var(--accent);">$ curl -I · HTTP 404</p>
+    <h1 class="font-serif-editorial mt-2 text-4xl font-bold">Page not found</h1>
+    <p class="mt-3" style="color: var(--ink-secondary);">This page does not exist or has moved.</p>
+    <p class="mt-1" lang="uk" style="color: var(--ink-secondary);">Такої сторінки немає або її перенесено.</p>
+    <p class="mt-6 flex flex-wrap gap-4 font-mono-tech text-sm" style="color: var(--accent);">
+      <a href="/" class="underline">CV (English)</a>
+      <a href="/ua/" lang="uk" class="underline">CV (українською)</a>
+    </p>
+  </main>
+</BaseLayout>

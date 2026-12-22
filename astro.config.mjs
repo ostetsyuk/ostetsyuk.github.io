@@ -6,5 +6,7 @@ export default defineConfig({
   output: 'static',
   vite: {
     plugins: [tailwindcss()],
+    // Keep font subsets as separate files so browsers fetch only the ones they need.
+    build: { assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined) },
   },
 });
